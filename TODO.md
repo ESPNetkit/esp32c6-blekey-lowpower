@@ -9,7 +9,7 @@
 - 目标平台：ESP32C6-WROOM-1
 - ESP-IDF版本：v5.5（当前可用）
 
-## 阶段一：环境搭建与基础项目创建 [未开始]
+## 阶段一：环境搭建与基础项目创建 ✅
 
 ### 1.1 ESP-IDF环境验证与配置 ✅
 - [x] 验证ESP-IDF v5.5安装完整性
@@ -36,17 +36,21 @@
   - ✅ 硬件测试成功：BLE主机任务启动，扩展发现过程开始，MAC地址识别正常
 - [x] **交付物**：✅ 所有参考示例均编译且硬件测试成功，ESP32-C6完全兼容性确认
 
-### 1.3 基础项目结构创建
-- [ ] 在工作目录创建项目文件夹结构
-- [ ] 从LP Core GPIO唤醒示例复制基础代码
+### 1.3 基础项目结构创建 ✅
+- [x] 在工作目录创建项目文件夹结构
+- [x] 从LP Core GPIO唤醒示例复制基础代码
   - 源路径：`tmp/esp-idf-v5.5/examples/system/ulp/lp_core/gpio_wakeup/`
   - 目标路径：`src/` 
-- [ ] 从LP Core定时器中断示例复制定时器代码
+- [x] 从LP Core定时器中断示例复制定时器代码
   - 源路径：`tmp/esp-idf-v5.5/examples/system/ulp/lp_core/lp_timer_interrupt/`
-- [ ] 合并两个示例：实现GPIO和定时器双重唤醒源
-- [ ] 验证合并后的代码可以正常编译和运行
-- [ ] 设置项目CMakeLists.txt和Kconfig配置
-- [ ] **交付物**：可编译运行的基础LP Core项目骨架
+- [x] 合并两个示例：实现GPIO和定时器双重唤醒源
+- [x] 验证合并后的代码可以正常编译和运行
+- [x] 设置项目CMakeLists.txt和Kconfig配置
+- [x] **交付物**：✅ 可编译运行的基础LP Core项目骨架
+  - ✅ 项目结构：`src/main/main.c`（主程序）+ `src/main/ulp/main.c`（LP Core程序）
+  - ✅ 编译成功：生成`esp32c6_blekey_lowpower.bin`（大小：0x2c180字节）
+  - ✅ 双重唤醒源：GPIO2按键唤醒 + 30秒定时器唤醒
+  - ✅ 完整README文档：功能说明、编译指南、调试信息
 
 ### 1.4 硬件连接验证
 - [ ] 连接ESP32C6-WROOM-1开发板到开发环境

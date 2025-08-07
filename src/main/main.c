@@ -98,12 +98,14 @@ void app_main(void)
     } else {
         printf("ULP woke up the main CPU!\n");
         
-        // 立即读取LP Core共享变量，避免LP Core重启导致数据丢失
-        printf("\n=== 详细唤醒源分析 ===\n");
-        printf("LP Core变量状态:\n");
-        printf("- 唤醒原因代码: %u\n", (unsigned int)(ulp_wakeup_reason & 0xFFFF));
-        printf("- GPIO唤醒计数: %u\n", (unsigned int)(ulp_gpio_wakeup_count & 0xFFFF));
-        printf("- 定时器唤醒计数: %u\n", (unsigned int)(ulp_timer_wakeup_count & 0xFFFF));
+        // 立即读取LP Core共享变量，显示LP Core持续运行状态
+        printf("\n=== LP Core持续运行状态分析 ===\n");
+        printf("LP Core计数器状态:\n");
+        printf("- 当前唤醒原因: %u\n", (unsigned int)(ulp_wakeup_reason & 0xFFFF));
+        printf("- GPIO唤醒次数: %u\n", (unsigned int)(ulp_gpio_wakeup_count & 0xFFFF));
+        printf("- 定时器唤醒次数: %u\n", (unsigned int)(ulp_timer_wakeup_count & 0xFFFF));
+        printf("- 总唤醒事件数: %u\n", (unsigned int)(ulp_total_wakeup_count & 0xFFFF));
+        printf("- LP Core循环计数: %u\n", (unsigned int)(ulp_lp_core_cycle_count & 0xFFFF));
         
         // 分析具体唤醒原因
         uint32_t reason = ulp_wakeup_reason & 0xFFFF;
@@ -120,7 +122,8 @@ void app_main(void)
                 printf("❓ 唤醒原因: 未知(%u)\n", (unsigned int)reason);
                 break;
         }
-        printf("======================\n\n");
+        printf("📊 LP Core跨周期运行: 主CPU睡眠时LP Core持续监控\n");
+        printf("=================================\n\n");
         
         // TODO: Add BLE scanning logic here
         printf("开始BLE扫描检查目标设备...\n");

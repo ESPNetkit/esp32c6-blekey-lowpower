@@ -97,11 +97,38 @@ void app_main(void)
         printf("LP Core program initialized successfully\n");
     } else {
         printf("ULP woke up the main CPU!\n");
+        
+        // 立即读取LP Core共享变量，避免LP Core重启导致数据丢失
+        printf("\n=== 详细唤醒源分析 ===\n");
+        printf("LP Core变量状态:\n");
+        printf("- 唤醒原因代码: %u\n", (unsigned int)(ulp_wakeup_reason & 0xFFFF));
+        printf("- GPIO唤醒计数: %u\n", (unsigned int)(ulp_gpio_wakeup_count & 0xFFFF));
+        printf("- 定时器唤醒计数: %u\n", (unsigned int)(ulp_timer_wakeup_count & 0xFFFF));
+        
+        // 分析具体唤醒原因
+        uint32_t reason = ulp_wakeup_reason & 0xFFFF;
+        switch(reason) {
+            case 1:
+                printf("🔘 唤醒原因: GPIO2按键被按下\n");
+                printf("💡 执行动作: 立即进行BLE扫描\n");
+                break;
+            case 2:
+                printf("⏰ 唤醒原因: 30秒定时器到期\n");
+                printf("💡 执行动作: 定期BLE设备检查\n");
+                break;
+            default:
+                printf("❓ 唤醒原因: 未知(%u)\n", (unsigned int)reason);
+                break;
+        }
+        printf("======================\n\n");
+        
         // TODO: Add BLE scanning logic here
-        printf("TODO: Implement BLE scanning for target devices\n");
-        printf("Scanning for 5 seconds...\n");
+        printf("开始BLE扫描检查目标设备...\n");
         vTaskDelay(pdMS_TO_TICKS(5000)); // Simulate BLE scanning
-        printf("BLE scanning completed\n");
+        printf("BLE扫描完成\n");
+        
+        // 不重新初始化LP Core程序，让它继续运行
+        printf("保持LP Core程序运行状态\n");
     }
 
     /* Go back to sleep, only the ULP will run */

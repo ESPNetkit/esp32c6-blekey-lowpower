@@ -7,7 +7,7 @@
 /* ESP32C6 BLEKey Low Power Project - LP Core Program
  *
  * This LP Core program handles both GPIO button wakeup and timer-based wakeup:
- * - GPIO2 wakeup: Immediate response to button press
+ * - GPIO2 wakeup: Immediate response to button press (handled by hardware and main CPU config)
  * - Timer wakeup: 30-second periodic wakeup for BLE scanning
  */
 
@@ -22,7 +22,8 @@
 #define WAKEUP_PIN 2
 #define TIMER_PERIOD_US (30 * 1000000)  // 30 seconds in microseconds
 
-// Shared variables to track wakeup reason
+// Shared variables in RTC slow memory (persistent across LP Core restarts)
+// These variables retain their values even when LP Core program restarts
 uint32_t gpio_wakeup_count = 0;
 uint32_t timer_wakeup_count = 0;
 uint32_t wakeup_reason = 0;  // 0: unknown, 1: GPIO, 2: Timer
@@ -34,7 +35,7 @@ void LP_CORE_ISR_ATTR ulp_lp_core_lp_timer_intr_handler(void)
     timer_wakeup_count++;
     wakeup_reason = 2; // Timer wakeup
     
-    // Set next timer wakeup
+    // Set next timer wakeup (30 seconds)
     ulp_lp_core_lp_timer_set_wakeup_time(TIMER_PERIOD_US);
     
     // Wake up main processor
@@ -43,7 +44,7 @@ void LP_CORE_ISR_ATTR ulp_lp_core_lp_timer_intr_handler(void)
 
 int main(void)
 {
-    // Check if wakeup was caused by GPIO
+    // Check GPIO state to determine if this is a GPIO wakeup
     if (ulp_lp_core_gpio_get_level(WAKEUP_PIN) == 0) {
         // GPIO2 is low (button pressed)
         gpio_wakeup_count++;
@@ -52,28 +53,27 @@ int main(void)
         // Clear GPIO interrupt status
         ulp_lp_core_gpio_clear_intr_status();
         
-        // Wake up main processor immediately
+        // Wake up main processor immediately and exit
         ulp_lp_core_wakeup_main_processor();
-    } else {
-        // Check if this is first boot or timer wakeup
-        if (timer_wakeup_count == 0 && gpio_wakeup_count == 0) {
-            // First boot - initialize timer
-            wakeup_reason = 0; // Initial startup
-            
-            // Enable interrupts
-            ulp_lp_core_intr_enable();
-            
-            // Set up timer for first wakeup
-            ulp_lp_core_lp_timer_set_wakeup_time(TIMER_PERIOD_US);
-            ulp_lp_core_lp_timer_intr_enable(true);
-            
-            // Wake up main processor for initial setup
-            ulp_lp_core_wakeup_main_processor();
-        }
+        return 0;
     }
     
-    // Clear any pending GPIO interrupts before returning to sleep
+    // This is timer initialization or timer wakeup
+    // Enable timer interrupts
+    ulp_lp_core_intr_enable();
+    ulp_lp_core_lp_timer_set_wakeup_time(TIMER_PERIOD_US);
+    ulp_lp_core_lp_timer_intr_enable(true);
+    
+    // Wake up main processor for initialization
+    ulp_lp_core_wakeup_main_processor();
+    
+    // Clear any pending GPIO interrupts
     ulp_lp_core_gpio_clear_intr_status();
+    
+    // Wait for interrupts (Timer or GPIO)
+    while (1) {
+        asm volatile("wfi");
+    }
 
     return 0;
 }
